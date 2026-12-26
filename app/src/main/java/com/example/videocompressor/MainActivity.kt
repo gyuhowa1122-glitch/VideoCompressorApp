@@ -856,7 +856,7 @@ class MainActivity : AppCompatActivity() {
                 progressHandler.postDelayed(this, 500)
             }
         }
-        progressHandler.post(progressPollRunnable!!)
+        progressPollRunnable?.let { progressHandler.post(it) }
     }
 
     private fun stopProgressPolling() {
@@ -1008,11 +1008,15 @@ class MainActivity : AppCompatActivity() {
             }
 
             // --- 2) FileProviderで安全に共有するため、アプリ専用ディレクトリにもコピー ---
-            val appMoviesDir = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), OUTPUT_SUB_DIR)
+            val appMoviesDir = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: File(filesDir, "Movies"), OUTPUT_SUB_DIR)
             if (!appMoviesDir.exists()) appMoviesDir.mkdirs()
             val shareableFile = File(appMoviesDir, outputName)
             FileOutputStream(shareableFile).use { out ->
                 source.inputStream().use { input -> input.copyTo(out) }
+            }
+            // アプリ専用コピーにも日付復元（埋め込み日時+mtime）
+            if (originalDates != null) {
+                MediaDateHelper.stampCompressedOutput(shareableFile, originalDates)
             }
 
             // 一時ファイルは不要になったので削除
@@ -1032,7 +1036,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun saveToAppPrivateStorage(source: File, displayName: String): File? {
         return try {
-            val appMoviesDir = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), OUTPUT_SUB_DIR)
+            val appMoviesDir = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: File(filesDir, "Movies"), OUTPUT_SUB_DIR)
             if (!appMoviesDir.exists()) appMoviesDir.mkdirs()
             val destFile = File(appMoviesDir, displayName)
             FileOutputStream(destFile).use { out ->
@@ -1125,6 +1129,7 @@ class MainActivity : AppCompatActivity() {
 
     /** 圧縮後の動画をMedia3 PlayerViewでプレビュー再生できるようにセットアップする。 */
     private fun setupPreviewPlayer(file: File) {
+      try {
         val uri: Uri = FileProvider.getUriForFile(
             this,
             "${applicationContext.packageName}.fileprovider",
@@ -1154,6 +1159,9 @@ class MainActivity : AppCompatActivity() {
         player.setMediaItem(MediaItem.fromUri(uri))
         player.prepare()
         player.playWhenReady = false
+      } catch (e: Exception) {
+        android.util.Log.e("VideoCompressor", "preview failed", e)
+      }
     }
 
     /**
@@ -1247,6 +1255,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnDownload.text = "保存中..."
 
         lifecycleScope.launch {
+          try {
             val result = withContext(Dispatchers.IO) {
                 saveToSharedStorageAndAppStorage(source)
             }
@@ -1292,6 +1301,12 @@ class MainActivity : AppCompatActivity() {
             }
 
             Toast.makeText(this@MainActivity, "動画を保存しました", Toast.LENGTH_SHORT).show()
+          } catch (e: Exception) {
+            android.util.Log.e("VideoCompressor", "download failed", e)
+            binding.btnDownload.isEnabled = true
+            binding.btnDownload.text = "ダウンロード"
+            Toast.makeText(this@MainActivity, "動画の保存に失敗しました: ${e.message}", Toast.LENGTH_LONG).show()
+          }
         }
     }
 
@@ -1319,6 +1334,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun shareFile(file: File) {
+      try {
         val contentUri: Uri = FileProvider.getUriForFile(
             this,
             "${applicationContext.packageName}.fileprovider",
@@ -1339,6 +1355,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         startActivity(Intent.createChooser(shareIntent, "動画を共有"))
+      } catch (e: Exception) {
+        android.util.Log.e("VideoCompressor", "share failed", e)
+        Toast.makeText(this, "共有に失敗しました", Toast.LENGTH_SHORT).show()
+      }
     }
 
     // =====================================================================
@@ -1508,15 +1528,24 @@ class MainActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
-            val sdf = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault())
             val suffix = SettingsStore.getCompressedSuffix(this@MainActivity)
-            val displayName = "compressed_${sdf.format(Date())}_$index$suffix.mp4"
+            val displayName = buildCompressedOutputName(item.displayName, suffix)
 
             // 一括圧縮モードでは、ここでは共有ストレージへ自動保存しない。
             // アプリ専用領域に置くだけにして、実際の保存(共有ストレージへの書き出し)は
             // 「ZIPでまとめてダウンロード」を押したタイミングでまとめて行う
             val savedFile = withContext(Dispatchers.IO) {
-                saveToAppPrivateStorage(cacheOutputFile, displayName)
+                // 普通の圧縮（一括）にも日付復元: 元動画の日付を本体へ焼き込んでから保存
+                val originalDates = MediaDateHelper.captureOriginalDates(
+                    context = this@MainActivity,
+                    sourceUri = item.uri,
+                    fallbackLastModifiedMs = queryLastModifiedMs(item.uri),
+                    displayName = item.displayName
+                )
+                MediaDateHelper.stampCompressedOutput(cacheOutputFile, originalDates)
+                saveToAppPrivateStorage(cacheOutputFile, displayName)?.also { saved ->
+                    MediaDateHelper.stampCompressedOutput(saved, originalDates)
+                }
             }
 
             if (savedFile == null) {
@@ -1647,7 +1676,7 @@ class MainActivity : AppCompatActivity() {
                 while (!usedNames.add(entryName)) {
                     entryName = "${source.nameWithoutExtension}_${suffix++}.${source.extension}"
                 }
-                zos.putNextEntry(ZipEntry(entryName))
+                zos.putNextEntry(ZipEntry(entryName).apply { time = source.lastModified() })
                 source.inputStream().use { input -> input.copyTo(zos) }
                 zos.closeEntry()
             }
@@ -1682,7 +1711,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             // FileProviderで共有・履歴表示できるよう、アプリ専用ディレクトリにもコピーしておく
-            val appDownloadsDir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), OUTPUT_SUB_DIR)
+            val appDownloadsDir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: File(filesDir, "Download"), OUTPUT_SUB_DIR)
             if (!appDownloadsDir.exists()) appDownloadsDir.mkdirs()
             val shareableZip = File(appDownloadsDir, displayName)
             FileOutputStream(shareableZip).use { out ->

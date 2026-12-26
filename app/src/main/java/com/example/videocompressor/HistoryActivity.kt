@@ -52,6 +52,7 @@ class HistoryActivity : AppCompatActivity() {
     }
 
     private fun shareEntry(entry: HistoryEntry) {
+      try {
         // [FIX] 自動軽量化で作ったファイルは絶対パスを保持できない(スコープドストレージ)ため、
         // Fileで存在チェックすると必ず「ファイルが見つかりません」になっていた。
         // 保存時に得た content:// URI を保持しておいたので、そちらを優先して共有する。
@@ -74,6 +75,9 @@ class HistoryActivity : AppCompatActivity() {
             ),
             mimeTypeFor(entry)
         )
+    }
+
+      } catch (e: Exception) { android.util.Log.e("VideoCompressor","shareEntry failed",e); Toast.makeText(this,"共有に失敗しました",Toast.LENGTH_SHORT).show() }
     }
 
     private fun shareUri(contentUri: Uri, mimeType: String) {

@@ -12,8 +12,8 @@ android {
         // minSdk 26 to support Media3 Transformer comfortably; targetSdk covers Android 14/15
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
         // 日時復元などの実機テスト(DateRestorationTest)を connectedAndroidTest で実行する
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
