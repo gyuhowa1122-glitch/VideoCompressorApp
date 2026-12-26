@@ -75,7 +75,6 @@ class HistoryActivity : AppCompatActivity() {
             ),
             mimeTypeFor(entry)
         )
-    }
 
       } catch (e: Exception) { android.util.Log.e("VideoCompressor","shareEntry failed",e); Toast.makeText(this,"共有に失敗しました",Toast.LENGTH_SHORT).show() }
     }
