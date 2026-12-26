@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/bg_card"
+    android:padding="12dp"
+    android:layout_marginTop="8dp">
+
+    <TextView
+        android:id="@+id/tvBatchFileName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textStyle="bold"
+        android:textSize="14sp"
+        android:textColor="?attr/colorOnSurface"
+        android:ellipsize="middle"
+        android:singleLine="true"
+        tools:text="IMG_1234.mp4" />
+
+    <TextView
+        android:id="@+id/tvBatchStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
+        android:layout_marginTop="2dp"
+        tools:text="待機中" />
+
+    <ProgressBar
+        android:id="@+id/pbBatchItem"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:max="100"
+        android:progress="0" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnBatchItemShare"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:textSize="13sp"
+        android:visibility="gone"
+        android:text="共有" />
+
+</LinearLayout>

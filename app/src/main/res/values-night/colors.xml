@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_card">#FF2A2933</color>
+    <color name="text_secondary">#FFB3B3BD</color>
+
+    <color name="surface_color">#FF1C1B22</color>
+    <color name="on_surface_color">#FFF2F0F4</color>
+    <color name="primary_container_color">#FF4A2FA0</color>
+    <color name="on_primary_container_color">#FFEADDFF</color>
+</resources>

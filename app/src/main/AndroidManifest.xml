@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Android 13+ (API33) granular media permission for picking / reading videos -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- Older devices (API 32 and below) fallback -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <!-- 自動軽量化（バックグラウンド圧縮）の結果通知用 (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 自動軽量化の実行中、動画圧縮が長時間になっても系統に強制終了されないよう
+         フォアグラウンドサービスとして昇格するために必要 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <!-- 任意フォルダ(SDカード等)へ保存した圧縮動画の「更新日時(mtime)」を書き換えるために必要。
+         この権限が無いと、Scope Storage によりファイルシステム側の時刻変更が拒否され、
+         ギャラリーの撮影日時が「保存した日」になってしまう(実測で確認済み)。
+         設定画面からユーザーが明示的に許可する運用(起動時に自動要求はしない)。 -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <application
+        android:name=".VideoCompressorApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.VideoCompressor"
+        android:requestLegacyExternalStorage="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <!-- WorkManagerが自動軽量化(AutoCompressWorker)の実行中に使う
+             フォアグラウンドサービスのタイプを明示する (Android 14+で必須) -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <!-- FileProvider for securely sharing the compressed video file with
+             other apps (LINE, Instagram, etc.) via a content:// URI -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- 自動軽量化の実行中通知にある「中断」ボタンの受け口（アプリ内からのみ呼ばれる） -->
+        <receiver
+            android:name=".AutoCompressStopReceiver"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

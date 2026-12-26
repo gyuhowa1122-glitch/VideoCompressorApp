@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/contentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/app_name"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSettings"
+                    style="@style/Widget.Material3.Button.TextButton.Icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="設定" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHistory"
+                    style="@style/Widget.Material3.Button.TextButton.Icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="履歴" />
+            </LinearLayout>
+
+            <!-- ============ 1. 動画選択（複数選択すると一括圧縮モードになる） ============ -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSelectVideo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="動画・画像を選択（複数選択で一括圧縮）" />
+
+            <LinearLayout
+                android:id="@+id/layoutFileInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@color/bg_card"
+                android:padding="12dp"
+                android:layout_marginTop="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvFileName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    tools:text="sample_video.mp4" />
+
+                <TextView
+                    android:id="@+id/tvFileSize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginTop="4dp"
+                    tools:text="元のサイズ: 512.3 MB" />
+
+                <TextView
+                    android:id="@+id/tvFileResolution"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginTop="2dp"
+                    tools:text="元の解像度: 1920x1080" />
+            </LinearLayout>
+
+            <!-- 複数動画選択時（一括圧縮モード）の選択件数表示 -->
+            <TextView
+                android:id="@+id/tvBatchInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/bg_card"
+                android:padding="12dp"
+                android:layout_marginTop="12dp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="5本の動画を選択中（一括圧縮モード）"
+                tools:visibility="visible" />
+
+            <!-- ============ 1.5 トリミング（単体動画選択時のみ） ============ -->
+            <LinearLayout
+                android:id="@+id/layoutTrim"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="トリミング（開始・終了位置）"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvTrimRange"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginTop="4dp"
+                    tools:text="00:00 〜 00:30（全体: 00:30）" />
+
+                <com.google.android.material.slider.RangeSlider
+                    android:id="@+id/rangeSliderTrim"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- ============ 2. 圧縮パラメータ選択 ============ -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="解像度"
+                android:textStyle="bold"
+                android:layout_marginTop="20dp" />
+
+            <RadioGroup
+                android:id="@+id/rgResolution"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radioResOriginal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:checked="true"
+                    android:text="元のまま" />
+
+                <RadioButton
+                    android:id="@+id/radioRes1080p"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="1080p" />
+
+                <RadioButton
+                    android:id="@+id/radioRes720p"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="720p" />
+
+                <RadioButton
+                    android:id="@+id/radioRes480p"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="480p" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="画質（ビットレート）"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp" />
+
+            <RadioGroup
+                android:id="@+id/rgQuality"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/radioQualityOriginal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="元のまま（ビットレートを維持）" />
+
+                <RadioButton
+                    android:id="@+id/radioQualityHigh"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="高画質（8Mbps）" />
+
+                <RadioButton
+                    android:id="@+id/radioQuality6Mbps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="6Mbps" />
+
+                <RadioButton
+                    android:id="@+id/radioQualityMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="中画質（4Mbps）" />
+
+                <RadioButton
+                    android:id="@+id/radioQualityLow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="低画質（1.5Mbps）" />
+
+                <RadioButton
+                    android:id="@+id/radioQualityAuto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="おまかせ（元画像のビットレートから自動計算）" />
+            </RadioGroup>
+
+            <!-- ============ 追加圧縮オプション（コーデック / 音声 / 目標サイズ） ============ -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="コーデック"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp" />
+
+            <RadioGroup
+                android:id="@+id/rgCodec"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radioCodecH264"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:checked="true"
+                    android:text="H.264互換" />
+
+                <RadioButton
+                    android:id="@+id/radioCodecHevc"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="HEVC省容量" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="音声（ビットレート）"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp" />
+
+            <RadioGroup
+                android:id="@+id/rgAudioBitrate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radioAudioOriginal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="元のまま" />
+
+                <RadioButton
+                    android:id="@+id/radioAudio192"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="192k" />
+
+                <RadioButton
+                    android:id="@+id/radioAudio128"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:checked="true"
+                    android:text="128k" />
+
+                <RadioButton
+                    android:id="@+id/radioAudio96"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="96k" />
+            </RadioGroup>
+
+            <CheckBox
+                android:id="@+id/chkRemoveAudio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="音声を付けない（ミュート）" />
+
+            <!-- 目標サイズ指定は「単体圧縮」専用（一括・自動では非表示） -->
+            <LinearLayout
+                android:id="@+id/layoutTargetSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="目標サイズ（単体圧縮のみ・空欄で無効）"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etTargetSizeMb"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:hint="例: 500 （MB）"
+                    android:inputType="numberDecimal"
+                    android:importantForAutofill="no" />
+            </LinearLayout>
+
+            <!-- ============ 3. 圧縮実行 & 進捗 ============ -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCompress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:enabled="false"
+                android:text="圧縮開始" />
+
+            <!-- 一括圧縮モード時のキュー表示。各動画ごとに進捗・完了後は共有ボタンを出す -->
+            <LinearLayout
+                android:id="@+id/layoutBatchQueue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvBatchProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textStyle="bold"
+                    tools:text="2 / 5 完了" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvBatchQueue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:layout_marginTop="8dp" />
+
+                <!-- 一括圧縮が全件終わった後に表示する、まとめてZIPでダウンロードするボタン
+                     （個々の動画を圧縮のたびに自動保存するのではなく、ここを押した時だけ保存する） -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBatchDownloadZip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="ZIPでまとめてダウンロード"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvBatchSavePath"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textSize="13sp"
+                    android:textColor="@color/text_secondary"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    tools:text="保存先: Download/compressed_videos_20260808_104512.zip" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layout_marginTop="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="圧縮中..."
+                    android:textStyle="bold" />
+
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:max="100"
+                    android:progress="0" />
+            </LinearLayout>
+
+            <!-- ============ 4. 結果レポート ============ -->
+            <LinearLayout
+                android:id="@+id/layoutResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@color/bg_card"
+                android:padding="16dp"
+                android:layout_marginTop="20dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="圧縮結果"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:layout_marginBottom="8dp" />
+
+                <!-- 圧縮後の動画プレビュー（Media3 PlayerView。9:16縦動画でも
+                     正しくアスペクト比を保って表示され、再生/早送り/巻き戻し・
+                     全画面ボタンつきのコントローラーが標準で使える） -->
+                <FrameLayout
+                    android:id="@+id/videoPreviewCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:background="@color/video_preview_bg">
+
+                    <androidx.media3.ui.PlayerView
+                        android:id="@+id/videoPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvSizeReduction"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textSize="14sp"
+                    tools:text="512.3 MB ➔ 128.5 MB（383.8MB削減 / 74.9%カット）" />
+
+                <TextView
+                    android:id="@+id/tvProcessingTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="14sp"
+                    android:layout_marginTop="4dp"
+                    tools:text="処理時間: 12.4秒" />
+
+                <TextView
+                    android:id="@+id/tvSavePath"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginTop="4dp"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    tools:text="保存先: Movies/CompressedVideos/compressed_20260808.mp4" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDownload"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="ダウンロード" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnShare"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="共有する（SNSへ送信）" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 全画面再生用オーバーレイ。全画面ボタン押下時に videoPreview を
+         ここへ一時的に付け替えて画面いっぱいに表示する -->
+    <FrameLayout
+        android:id="@+id/fullscreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/black"
+        android:visibility="gone" />
+
+</FrameLayout>

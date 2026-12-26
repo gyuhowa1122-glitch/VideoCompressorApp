@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- App-specific external storage: getExternalFilesDir(Environment.DIRECTORY_MOVIES) -->
+    <external-files-path
+        name="compressed_movies"
+        path="Movies/" />
+
+    <!-- App-specific external storage: getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+         一括圧縮のZIPダウンロード用 -->
+    <external-files-path
+        name="compressed_downloads"
+        path="Download/" />
+
+    <!-- App cache directory, used for temporary transformer output before it is copied -->
+    <cache-path
+        name="cache"
+        path="." />
+</paths>
